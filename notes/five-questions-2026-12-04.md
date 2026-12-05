@@ -35,10 +35,10 @@
 - 规模：源码 `15395 total`、测试 `5348 total`（`wc -l` 输出）；`backend/app` 重复行占 `25.1%`（`/tmp/sc_dup.py`）。
 - 死符号：`ZERO_USE_UNDECORATED_INCL_TESTS= 8`，合计 `TOTAL_LINES= 83` 行（`/tmp/sc_dead_scan.py` 输出）：`backend/app/security.py:44 sms_signature`(5)、`backend/app/security.py:51 verify_sms_code`(15)、`backend/app/observability.py:40 set_job_status`(3)、`backend/app/similarity.py:61 _segments`(4)、`backend/app/prompts/chapter_prompts.py:116 build_prev_chapters_summary`(24)、`backend/app/writing/service.py:55 allocate_words`(18)、`backend/app/writing/outline_parser.py:82 flat_list`(12)、`backend/app/tasks/worker.py:10 ctx_info`(2)。其中 `docs/THREAT-MODEL.md:12` 仍把 `sms_signature` 当现状写（文档过期），删它要先改文档。
 - 删除类别盘点（每类给出「为什么删不掉」的判据，而不是「看起来有用」）：
-  - 测试（5348 行，占 25.8%）：题面明确禁止（删测试凑数=作废）。
+  - 测试（`5348 total`，占 25.8%）：题面明确禁止（删测试凑数=作废）；行数与占比取自 `wc -l` 与 `/tmp/sc_dup.py` 输出。
   - 双任务执行路径 `backend/app/tasks/local.py`(302 行) 与 `backend/app/tasks/worker.py`(60 行)：本轮比对实质代码行交集 = `IDENTICAL_SUBSTANTIVE_LINES= 0`（`/tmp/sc_dup.py` 输出）→ 不是复制品，是两套实现（local 与 arq），删一套等于砍部署选项，不属「保留所有功能」。
   - 提示词模板 `backend/app/prompts/*`：是产品内容不是代码冗余（`backend/app/prompts/chapter_prompts.py:116` 唯一「死」的 `build_prev_chapters_summary` 24 行也仍被文档描述覆盖）。
-  - 重复行 25.1%：主要是 Pydantic schema / 路由样板 / i18n 文案，合并需改 API 形状（迁移成本见 §4）。
+  - 重复行占 `25.1%`（`/tmp/sc_dup.py` 输出）：主要是 Pydantic schema / 路由样板 / i18n 文案，合并需改 API 形状（迁移成本见 §4）。
 - 结论：**没有 50% 可删空间**；可证安全的删除上限是 83 行（0.54%），且其中 20 行（`sms_signature`/`verify_sms_code`）要先改 `docs/THREAT-MODEL.md:12` 才安全。
 
 ## 3. 找出所有潜在的边界条件和逻辑漏洞
