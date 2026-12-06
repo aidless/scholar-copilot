@@ -11,6 +11,7 @@ concurrency:
 
 jobs:
   backend:
+    timeout-minutes: 30
     name: backend tests (py3.12)
     runs-on: ubuntu-latest
     defaults:
@@ -53,6 +54,7 @@ jobs:
         run: bash ../scripts/demo_local.sh
 
   frontend:
+    timeout-minutes: 30
     name: frontend build (node20)
     runs-on: ubuntu-latest
     defaults:
