@@ -85,8 +85,26 @@ def test_export_latexpdf_502_when_no_tex(monkeypatch):
                     reason="本机无 TeX 发行版（CI 装 texlive 后执行真实编译）")
 def test_tex_real_compile():
     from app.export.latex import build_thesis_tex
-    tex = build_thesis_tex(title="真实编译测试", education="本科",
-                           chapters=[{"title": "第一章 绪论", "word_count": 300,
-                                      "ai_level": "A", "content_md": "这是正文内容。"}])
-    out = pdfmod.tex_bytes_to_pdf(tex)
+
+    tex = build_thesis_tex(
+        title="真实编译测试",
+        education="本科",
+        chapters=[
+            {
+                "title": "第一章 绪论",
+                "word_count": 300,
+                "ai_level": "A",
+                "content_md": "这是正文内容。",
+            }
+        ],
+    )
+    try:
+        out = pdfmod.tex_bytes_to_pdf(tex)
+    except RuntimeError as exc:
+        # 无引擎、或有引擎但缺 ctex 字体（fontspec）：环境不具备真编译条件，按 skip；
+        # 其他编译失败（生成的 tex 本身有问题）照常红，不掩盖回归。
+        msg = str(exc)
+        if "未安装 TeX" in msg or "fontspec" in msg:
+            pytest.skip(f"TeX 环境不可用（无引擎/缺字体），跳过真实编译: {msg[:120]}")
+        raise
     assert out.startswith(b"%PDF")
