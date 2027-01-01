@@ -19,6 +19,18 @@ OUT_DIR="${DEMO_OUT_DIR:-/tmp/scholar-copilot-demo}"
 PORT="${DEMO_PORT:-8931}"
 PY="${PYTHON:-python3}"
 
+# 一键承诺需要自带依赖：当前解释器缺后端包时建一次性 venv 装好再用（不污染系统环境）。
+# 复现锚点：干净机器上直接 bash 本脚本曾在 import pydantic_settings 处失败。
+if ! "$PY" -c "import uvicorn, pydantic_settings" 2>/dev/null; then
+  VENV="${DEMO_VENV:-/tmp/scholar-copilot-demo-venv}"
+  if [ ! -x "$VENV/bin/python" ]; then
+    python3 -m venv "$VENV"
+    "$VENV/bin/python" -m pip install --quiet -e "$BACKEND"
+  fi
+  PY="$VENV/bin/python"
+  echo "== 后端依赖已备在 $VENV（系统解释器缺包时的一次性环境）=="
+fi
+
 mkdir -p "$OUT_DIR"
 rm -f "$OUT_DIR/demo.db"
 
